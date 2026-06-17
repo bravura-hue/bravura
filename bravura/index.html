@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BRAVURA | Empanadas de Carne Premium</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Playfair Display', 'serif'],
+                        sans: ['Montserrat', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            black: '#09090b',
+                            dark: '#121214',
+                            gold: '#d97706',
+                            goldlight: '#f59e0b',
+                            copper: '#9a3412',
+                        }
+                    },
+                    animation: {
+                        'marquee': 'marquee 25s linear infinite',
+                        'slow-pan': 'pan 20s ease-in-out infinite alternate',
+                    },
+                    keyframes: {
+                        marquee: {
+                            '0%': { transform: 'translateX(0%)' },
+                            '100%': { transform: 'translateX(-100%)' },
+                        },
+                        pan: {
+                            '0%': { transform: 'scale(1.05) translate(0, 0)' },
+                            '100%': { transform: 'scale(1.1) translate(-2%, -2%)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Montserrat:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Leaflet -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <style>
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #09090b; }
+        ::-webkit-scrollbar-thumb { background: #3f3f46; }
+        ::-webkit-scrollbar-thumb:hover { background: #d97706; }
+
+        .fade-in-up {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .fade-in-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .parallax-bg {
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .glass-panel {
+            background: rgba(18, 18, 20, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+    </style>
+</head>
+<body class="bg-brand-black text-zinc-300 font-sans antialiased overflow-x-hidden selection:bg-brand-gold selection:text-white">
+
+    <header id="header" class="fixed w-full top-0 z-50 transition-all duration-500 bg-transparent py-6 border-b border-transparent">
+        <div class="max-w-[90rem] mx-auto px-6 flex justify-between items-center">
+            <a href="#" class="font-serif text-3xl font-bold tracking-widest text-white uppercase">
+                Bravura<span class="text-brand-gold">.</span>
+            </a>
+            <div class="hidden md:flex items-center gap-10 text-xs uppercase tracking-[0.2em] font-medium text-zinc-300">
+                <a href="#experiencia" class="hover:text-brand-gold transition-colors">La Experiencia</a>
+                <a href="#blends" class="hover:text-brand-gold transition-colors">Los Blends</a>
+                <a href="#pedido" class="hover:text-brand-gold transition-colors">Reservar Caja</a>
+            </div>
+            <a href="#pedido" class="px-6 py-3 bg-white text-brand-black hover:bg-brand-gold hover:text-white text-xs font-bold tracking-[0.2em] uppercase transition-all duration-300 flex items-center gap-2">
+                Hacer Pedido
+            </a>
+        </div>
+    </header>
+
+    <!-- HERO -->
+    <section class="relative h-screen flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <img src="https://pikaso.cdnpk.net/private/production/4617181840/render.jpg?token=exp=1782000000~hmac=1ed2028508b226bb5e640255990d8037e869fd26d079b351e999250b2d650155"
+                 alt="Empanadas saliendo del horno de barro"
+                 class="w-full h-full object-cover object-center animate-slow-pan opacity-60">
+            <div class="absolute inset-0 bg-gradient-to-b from-brand-black/80 via-brand-black/40 to-brand-black"></div>
+        </div>
+
+        <div class="relative z-10 text-center max-w-6xl mx-auto px-6 flex flex-col items-center -mt-10">
+            <div class="flex items-center gap-4 mb-8 fade-in-up">
+                <div class="h-[1px] w-12 bg-brand-gold"></div>
+                <span class="text-brand-gold font-mono uppercase tracking-[0.3em] text-xs">Rotiseria de Autor &bull; Buenos Aires</span>
+                <div class="h-[1px] w-12 bg-brand-gold"></div>
+            </div>
+
+            <h1 class="font-serif text-6xl md:text-8xl lg:text-[7rem] font-normal text-white leading-[0.9] tracking-tight mb-8 fade-in-up drop-shadow-2xl">
+                El culto a la <span class="italic text-brand-goldlight font-light pr-4">carne</span><br>envoltorio perfecto.
+            </h1>
+
+            <p class="text-zinc-300 text-lg md:text-xl font-light max-w-2xl mx-auto leading-relaxed mb-12 fade-in-up delay-100">
+                Solo carne premium. Solo al horno de barro. Solo por encargo.<br> Elevamos la empanada a la categoria de alta cocina.
+            </p>
+
+            <a href="#pedido" class="fade-in-up delay-200 group relative inline-flex items-center justify-center px-10 py-5 font-mono text-sm tracking-[0.2em] text-white uppercase overflow-hidden border border-white/20 bg-black/30 backdrop-blur-sm hover:border-brand-gold transition-colors duration-500">
+                <span class="absolute inset-0 w-full h-full -mt-1 rounded-lg opacity-30 bg-gradient-to-b from-transparent via-transparent to-black"></span>
+                <span class="relative z-10 flex items-center gap-3">
+                    Configurar mi pedido <i data-lucide="arrow-down" class="w-4 h-4 group-hover:translate-y-1 transition-transform"></i>
+                </span>
+            </a>
+        </div>
+
+        <div class="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-white/30 animate-bounce z-[5]">
+            <div class="w-[1px] h-8 bg-gradient-to-b from-white/30 to-transparent"></div>
+        </div>
+    </section>
+
+    <!-- MARQUEE -->
+    <div class="w-full bg-brand-gold text-brand-black py-4 overflow-hidden border-y border-brand-goldlight/30">
+        <div class="flex whitespace-nowrap animate-marquee">
+            <div class="text-xs font-mono uppercase tracking-[0.3em] font-bold mx-8">Cortada a Cuchillo</div><span class="opacity-50">&bull;</span>
+            <div class="text-xs font-mono uppercase tracking-[0.3em] font-bold mx-8">Coccion a 400&deg;C</div><span class="opacity-50">&bull;</span>
+            <div class="text-xs font-mono uppercase tracking-[0.3em] font-bold mx-8">Blends de Carne Premium</div><span class="opacity-50">&bull;</span>
+            <div class="text-xs font-mono uppercase tracking-[0.3em] font-bold mx-8">Solo por Encargo (24hs)</div><span class="opacity-50">&bull;</span>
+            <div class="text-xs font-mono uppercase tracking-[0.3em] font-bold mx-8">Cortada a Cuchillo</div><span class="opacity-50">&bull;</span>
+            <div class="text-xs font-mono uppercase tracking-[0.3em] font-bold mx-8">Coccion a 400&deg;C</div><span class="opacity-50">&bull;</span>
+            <div class="text-xs font-mono uppercase tracking-[0.3em] font-bold mx-8">Blends de Carne Premium</div><span class="opacity-50">&bull;</span>
+            <div class="text-xs font-mono uppercase tracking-[0.3em] font-bold mx-8">Solo por Encargo (24hs)</div><span class="opacity-50">&bull;</span>
+        </div>
+    </div>
+
+    <!-- EXPERIENCIA -->
+    <section id="experiencia" class="bg-brand-black pt-32 pb-20 relative">
+        <div class="max-w-[90rem] mx-auto px-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-24 items-center">
+
+                <div class="lg:col-span-7 relative h-[70vh] w-full rounded-sm overflow-hidden fade-in-up group">
+                    <img src="https://pikaso.cdnpk.net/private/production/4617226825/render.jpg?token=exp=1782000000~hmac=e1c5e50f7dedf4440af4577bddb007fa4409ce37e6541249e525538e8333a8b2"
+                         alt="Cortes de carne cruda premium"
+                         class="absolute inset-0 w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-[2s] ease-out">
+                    <div class="absolute inset-0 bg-gradient-to-t from-brand-black via-transparent to-transparent"></div>
+
+                    <div class="absolute bottom-10 left-10 glass-panel p-8 max-w-sm">
+                        <div class="text-brand-gold mb-4"><i data-lucide="award" class="w-8 h-8"></i></div>
+                        <h4 class="font-serif text-2xl text-white mb-2">Seleccion Rigurosa</h4>
+                        <p class="text-sm text-zinc-400 font-light leading-relaxed">Limpiamos membranas y creamos proporciones exactas de grasa y magro para un jugo perfecto.</p>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 space-y-10 fade-in-up delay-100">
+                    <div>
+                        <span class="text-brand-gold font-mono uppercase tracking-[0.2em] text-[10px] mb-4 block">Filosofia Bravura</span>
+                        <h2 class="font-serif text-5xl lg:text-6xl text-white leading-tight">Calidad Triple A. <br><span class="italic text-zinc-500">Sin atajos.</span></h2>
+                    </div>
+
+                    <div class="space-y-6 text-zinc-400 font-light text-lg leading-relaxed">
+                        <p>
+                            Nuestras empanadas no nacen en una linea de ensamblaje industrial. Nacen en la tabla de picar, con cuchillo afilado y respeto por el animal.
+                        </p>
+                        <p>
+                            No hacemos pollo. No hacemos verdura. Somos especialistas obsesivos en carnes rojas y de cerdo, ofreciendo dos texturas magistrales para paladares exigentes:
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-8 pt-8 border-t border-zinc-800">
+                        <div>
+                            <h4 class="text-white font-mono uppercase tracking-widest text-xs mb-3 flex items-center gap-2"><div class="w-1.5 h-1.5 bg-brand-gold"></div> A Cuchillo</h4>
+                            <p class="text-sm text-zinc-500">Trozos definidos que respetan la fibra muscular, ofreciendo resistencia y textura en cada bocado.</p>
+                        </div>
+                        <div>
+                            <h4 class="text-white font-mono uppercase tracking-widest text-xs mb-3 flex items-center gap-2"><div class="w-1.5 h-1.5 bg-brand-gold"></div> Picada Especial</h4>
+                            <p class="text-sm text-zinc-500">Molienda gruesa propia (no comercial), logrando una amalgama perfecta con el recado.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-8 pt-8 border-t border-zinc-800">
+                        <div>
+                            <h4 class="text-white font-mono uppercase tracking-widest text-xs mb-3 flex items-center gap-2"><div class="w-1.5 h-1.5 bg-brand-gold"></div> Al Horno</h4>
+                            <p class="text-sm text-zinc-500">Coccion clasica en horno de barro a 400&deg;C. Masa dorada y crujiente, relleno jugoso sellado por el calor envolvente.</p>
+                        </div>
+                        <div>
+                            <h4 class="text-white font-mono uppercase tracking-widest text-xs mb-3 flex items-center gap-2"><div class="w-1.5 h-1.5 bg-brand-gold"></div> Fritas al Disco</h4>
+                            <p class="text-sm text-zinc-500">Sumergidas en grasa caliente sobre disco de arado. Exterior ultra crocante, interior explosivo en jugos y sabor.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- BLENDS -->
+    <section id="blends" class="py-32 bg-brand-dark relative border-t border-zinc-900">
+        <div class="max-w-[90rem] mx-auto px-6">
+
+            <div class="flex flex-col md:flex-row justify-between items-end mb-20 fade-in-up gap-6">
+                <div class="max-w-2xl">
+                    <span class="text-brand-gold font-mono uppercase tracking-[0.2em] text-[10px] mb-4 block">Nuestra Carta</span>
+                    <h2 class="font-serif text-5xl md:text-6xl text-white">Los Blends Sagrados</h2>
+                </div>
+                <p class="text-zinc-500 font-light text-sm max-w-sm md:text-right">
+                    Disenados meticulosamente para equilibrar terneza, sabor profundo y el porcentaje exacto de grasa.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+
+                <!-- BLEND 1: Vacio & Roast Beef -->
+                <div class="group relative h-[80vh] min-h-[600px] overflow-hidden bg-brand-black fade-in-up cursor-pointer">
+                    <img src="https://d8j0ntlcm91z4.cloudfront.net/user_3ESF2i0t4RAcix2E1VOvnBNwlLG/hf_20260616_212027_f63325b0-4ac7-4e45-a661-db28183d77a3.png"
+                         alt="Empanadas de Vacio y Roast Beef cortadas a cuchillo"
+                         class="absolute inset-0 w-full h-full object-cover opacity-70 group-hover:opacity-40 group-hover:scale-110 transition-all duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-transparent"></div>
+
+                    <div class="absolute inset-0 p-10 flex flex-col justify-end">
+                        <span class="text-brand-gold font-serif text-6xl opacity-30 absolute top-10 right-10 group-hover:opacity-100 transition-opacity">01</span>
+
+                        <div class="transform group-hover:-translate-y-4 transition-transform duration-500">
+                            <h3 class="font-serif text-3xl text-white mb-4">Vacio &amp; Roast Beef</h3>
+                            <p class="text-sm text-zinc-300 font-light leading-relaxed mb-8 opacity-0 group-hover:opacity-100 transition-opacity duration-500 h-0 group-hover:h-auto">
+                                El clasico robusto. El vacio aporta el sabor profundo, mientras que el roast beef infiltra la humedad perfecta para el recado tradicional argentino.
+                            </p>
+
+                            <div class="flex items-center gap-4 text-[10px] font-mono uppercase tracking-widest text-zinc-400">
+                                <span class="px-3 py-1 border border-zinc-700 rounded-full">A cuchillo</span>
+                                <span class="px-3 py-1 border border-zinc-700 rounded-full">Picada</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BLEND 2: Bola de Lomo & Roast Beef -->
+                <div class="group relative h-[80vh] min-h-[600px] overflow-hidden bg-brand-black fade-in-up delay-100 cursor-pointer ring-1 ring-brand-gold/30">
+                    <img src="https://d8j0ntlcm91z4.cloudfront.net/user_3ESF2i0t4RAcix2E1VOvnBNwlLG/hf_20260616_212032_3d24dc6e-51b7-4a49-b5e8-f2966eb049f5.png"
+                         alt="Empanadas de Bola de Lomo y Roast Beef"
+                         class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-all duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
+
+                    <div class="absolute top-10 left-10 bg-brand-gold text-brand-black text-[9px] font-bold uppercase tracking-widest px-4 py-2">
+                        Blend Mas Pedido
+                    </div>
+
+                    <div class="absolute inset-0 p-10 flex flex-col justify-end">
+                        <span class="text-brand-gold font-serif text-6xl opacity-30 absolute top-10 right-10 group-hover:opacity-100 transition-opacity">02</span>
+
+                        <div class="transform group-hover:-translate-y-4 transition-transform duration-500">
+                            <h3 class="font-serif text-3xl text-white mb-4">Bola de Lomo &amp; Roast Beef</h3>
+                            <p class="text-sm text-zinc-200 font-light leading-relaxed mb-8 opacity-0 group-hover:opacity-100 transition-opacity duration-500 h-0 group-hover:h-auto drop-shadow-md">
+                                La elegancia de la terneza magra. Suavidad inigualable que contrasta con la intensidad del roast beef. Ideal para paladares refinados.
+                            </p>
+
+                            <div class="flex items-center gap-4 text-[10px] font-mono uppercase tracking-widest text-white">
+                                <span class="px-3 py-1 border border-white/40 rounded-full backdrop-blur-md">A cuchillo</span>
+                                <span class="px-3 py-1 border border-white/40 rounded-full backdrop-blur-md">Picada</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BLEND 3: Bondiola & Matambre -->
+                <div class="group relative h-[80vh] min-h-[600px] overflow-hidden bg-brand-black fade-in-up delay-200 cursor-pointer">
+                    <img src="https://pikaso.cdnpk.net/private/production/4617180719/render.jpg?token=exp=1782000000~hmac=da222c6506bacb1ec4788a62431ed2846397838648968c713fc8199bdd1300db"
+                         alt="Empanadas de Bondiola y Matambre cortadas a cuchillo"
+                         class="absolute inset-0 w-full h-full object-cover opacity-70 group-hover:opacity-40 group-hover:scale-110 transition-all duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-transparent"></div>
+
+                    <div class="absolute inset-0 p-10 flex flex-col justify-end">
+                        <span class="text-brand-gold font-serif text-6xl opacity-30 absolute top-10 right-10 group-hover:opacity-100 transition-opacity">03</span>
+
+                        <div class="transform group-hover:-translate-y-4 transition-transform duration-500">
+                            <h3 class="font-serif text-3xl text-white mb-4">Bondiola &amp; Matambre</h3>
+                            <p class="text-sm text-zinc-300 font-light leading-relaxed mb-8 opacity-0 group-hover:opacity-100 transition-opacity duration-500 h-0 group-hover:h-auto">
+                                Nuestra firma de cerdo. Infiltracion grasa de la bondiola combinada con la estructura del matambre tierno. Un estallido de jugo especiado.
+                            </p>
+
+                            <div class="flex items-center gap-4 text-[10px] font-mono uppercase tracking-widest text-brand-gold">
+                                <span class="px-3 py-1 border border-brand-gold/50 rounded-full">Exclusivo: A Cuchillo</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- DOS FUEGOS: HORNO vs DISCO -->
+    <section class="py-32 bg-brand-black relative border-t border-zinc-900">
+        <div class="max-w-[90rem] mx-auto px-6">
+
+            <div class="text-center mb-20 fade-in-up">
+                <span class="text-brand-gold font-mono uppercase tracking-[0.2em] text-[10px] mb-4 block">Dos Metodos, Un Estandar</span>
+                <h2 class="font-serif text-5xl md:text-6xl text-white">Elegí tu <span class="italic text-brand-goldlight">fuego.</span></h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+
+                <!-- HORNO DE BARRO -->
+                <div class="group relative h-[70vh] min-h-[500px] overflow-hidden fade-in-up cursor-pointer">
+                    <img src="https://pikaso.cdnpk.net/private/production/4617181840/render.jpg?token=exp=1782000000~hmac=1ed2028508b226bb5e640255990d8037e869fd26d079b351e999250b2d650155"
+                         alt="Empanadas al horno de barro"
+                         class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-[2s] ease-out">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/20"></div>
+
+                    <div class="absolute top-8 left-8">
+                        <div class="bg-white/10 backdrop-blur-md border border-white/20 px-5 py-2 text-[10px] font-mono uppercase tracking-[0.2em] text-white">Clasica</div>
+                    </div>
+
+                    <div class="absolute bottom-0 left-0 right-0 p-10">
+                        <h3 class="font-serif text-4xl md:text-5xl text-white mb-4">Horno<br>de Barro</h3>
+                        <p class="text-zinc-300 text-sm font-light leading-relaxed max-w-sm mb-6">
+                            Coccion envolvente a 400&deg;C. La masa se sella en segundos, atrapando todos los jugos del relleno. Textura dorada y crujiente, interior humedo.
+                        </p>
+                        <div class="flex items-center gap-3 text-brand-gold text-xs font-mono uppercase tracking-widest">
+                            <i data-lucide="flame" class="w-4 h-4"></i>
+                            <span>400&deg;C &bull; Calor Envolvente &bull; 8-10 min</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FRITAS AL DISCO -->
+                <div class="group relative h-[70vh] min-h-[500px] overflow-hidden fade-in-up delay-100 cursor-pointer">
+                    <img src="https://pikaso.cdnpk.net/private/production/4617382448/render.jpg?token=exp=1782000000~hmac=3d8a54d21f34c2eabd1aab491a1ccf68fa1829aa6514173c1d0c407e89d846f5"
+                         alt="Empanadas fritas al disco de arado"
+                         class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-[2s] ease-out">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/20"></div>
+
+                    <div class="absolute top-8 left-8">
+                        <div class="bg-brand-gold/90 text-brand-black px-5 py-2 text-[10px] font-mono uppercase tracking-[0.2em] font-bold">Nuevo</div>
+                    </div>
+
+                    <div class="absolute bottom-0 left-0 right-0 p-10">
+                        <h3 class="font-serif text-4xl md:text-5xl text-white mb-4">Fritas<br>al Disco</h3>
+                        <p class="text-zinc-300 text-sm font-light leading-relaxed max-w-sm mb-6">
+                            Sumergidas en grasa caliente sobre disco de arado a fuego vivo. Exterior ultra crocante con burbujas doradas, interior explosivo en jugos y sabor.
+                        </p>
+                        <div class="flex items-center gap-3 text-brand-gold text-xs font-mono uppercase tracking-widest">
+                            <i data-lucide="flame" class="w-4 h-4"></i>
+                            <span>Disco de Arado &bull; Fritura Profunda &bull; 4-5 min</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Detail strip below -->
+            <div class="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="group relative h-[40vh] min-h-[300px] overflow-hidden fade-in-up">
+                    <img src="https://d8j0ntlcm91z4.cloudfront.net/user_3ESF2i0t4RAcix2E1VOvnBNwlLG/hf_20260616_212022_d334cee2-a34d-4e2f-a49d-fb23d8ac920a.png"
+                         alt="Empanadas al horno terminadas sobre tabla"
+                         class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-[2s] ease-out">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                    <div class="absolute bottom-8 left-8 right-8">
+                        <p class="text-white/80 text-sm font-light italic">"La empanada al horno es la elegancia. Masa sellada, dorada uniforme, el relleno respira dentro."</p>
+                    </div>
+                </div>
+                <div class="group relative h-[40vh] min-h-[300px] overflow-hidden fade-in-up delay-100">
+                    <img src="https://pikaso.cdnpk.net/private/production/4617385904/render.jpg?token=exp=1782000000~hmac=56e2f9bf7f899827803d88dd19d93d944151efbc0bea19a5d8510e9c118de1b0"
+                         alt="Empanadas fritas al disco detalle"
+                         class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-[2s] ease-out">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                    <div class="absolute bottom-8 left-8 right-8">
+                        <p class="text-white/80 text-sm font-light italic">"La frita al disco es la audacia. Cruje al morderla, explota en jugo, no perdona."</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PARALLAX -->
+    <section class="h-[50vh] relative flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0">
+            <img src="https://pikaso.cdnpk.net/private/production/4617383059/render.jpg?token=exp=1782000000~hmac=5378d49f82377dfcd369b81678b87636640fdd685209f3bd47bf75eeb494ad8e"
+                 alt="Empanada frita al disco close-up"
+                 class="w-full h-full object-cover object-center">
+            <div class="absolute inset-0 bg-brand-black/60 mix-blend-multiply"></div>
+        </div>
+        <div class="relative z-10 text-center px-6 fade-in-up">
+            <h2 class="font-serif text-5xl md:text-7xl text-white mb-6">Fuego. Carne. Tiempo.</h2>
+            <p class="text-brand-gold font-mono uppercase tracking-[0.3em] text-sm">La triada innegociable de nuestra cocina.</p>
+        </div>
+    </section>
+
+    <!-- PEDIDO -->
+    <section id="pedido" class="py-32 bg-brand-black relative">
+        <div class="max-w-[90rem] mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-16">
+
+            <div class="lg:col-span-5 space-y-12 fade-in-up">
+                <div>
+                    <h2 class="font-serif text-5xl text-white mb-6">Reservar <br>Tu Experiencia</h2>
+                    <p class="text-zinc-400 font-light text-lg leading-relaxed">
+                        Arma tu caja indicando los blends y cortes deseados. Nuestro sistema aplicara automaticamente los valores promocionales por volumen.
+                    </p>
+                </div>
+
+                <div class="glass-panel p-8 space-y-6">
+                    <h4 class="text-white font-mono uppercase tracking-widest text-xs mb-6 border-b border-zinc-800 pb-4">Tabla de Valores</h4>
+
+                    <div class="flex justify-between items-center group">
+                        <span class="text-zinc-400 text-sm group-hover:text-white transition-colors">Por Unidad</span>
+                        <span class="font-serif text-xl text-white">$3.500</span>
+                    </div>
+                    <div class="flex justify-between items-center group">
+                        <span class="text-brand-goldlight font-medium text-sm group-hover:text-white transition-colors">1 Docena (12 uds)</span>
+                        <div class="text-right">
+                            <span class="text-xs text-zinc-600 line-through mr-2">$42.000</span>
+                            <span class="font-serif text-2xl text-brand-goldlight">$30.000</span>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center group">
+                        <span class="text-brand-gold font-bold text-sm group-hover:text-white transition-colors">2 Docenas (24 uds)</span>
+                        <div class="text-right">
+                            <span class="text-xs text-zinc-600 line-through mr-2">$84.000</span>
+                            <span class="font-serif text-2xl text-brand-gold">$55.000</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-4 text-xs text-zinc-500 bg-brand-dark p-6 rounded-sm border border-zinc-800/50">
+                    <i data-lucide="info" class="w-5 h-5 text-brand-gold shrink-0"></i>
+                    <p>Los pedidos se toman con <strong>24 horas de anticipacion</strong>. Superando las 5 docenas (60 uds) se requieren <strong>48 horas</strong>, o podes elegir <strong>entrega urgente en 24hs</strong> con un recargo de <strong>$10.000</strong>.</p>
+                </div>
+            </div>
+
+            <div class="lg:col-span-7 fade-in-up delay-100">
+                <div class="bg-brand-dark/50 border border-zinc-800 rounded-sm shadow-2xl overflow-hidden flex flex-col h-full">
+
+                    <div class="p-8 border-b border-zinc-800/50 bg-zinc-900/30">
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+                            <div class="md:col-span-3">
+                                <label class="text-[10px] font-mono uppercase tracking-widest text-zinc-500 mb-2 block">Blend</label>
+                                <select id="blend-select" class="w-full bg-brand-black border border-zinc-800 text-white text-sm px-4 py-4 focus:outline-none focus:border-brand-gold transition-colors appearance-none">
+                                    <option value="Vacio y Roast Beef">Vacio &amp; Roast Beef</option>
+                                    <option value="Bola de Lomo y Roast Beef">Bola de Lomo &amp; Roast Beef</option>
+                                    <option value="Bondiola y Matambre">Bondiola &amp; Matambre</option>
+                                </select>
+                            </div>
+
+                            <div class="md:col-span-3">
+                                <label class="text-[10px] font-mono uppercase tracking-widest text-zinc-500 mb-2 block">Corte</label>
+                                <select id="cut-select" class="w-full bg-brand-black border border-zinc-800 text-white text-sm px-4 py-4 focus:outline-none focus:border-brand-gold transition-colors appearance-none">
+                                    <option value="Cuchillo">A Cuchillo</option>
+                                    <option value="Picada">Picada Especial</option>
+                                </select>
+                            </div>
+
+                            <div class="md:col-span-3">
+                                <label class="text-[10px] font-mono uppercase tracking-widest text-zinc-500 mb-2 block">Coccion</label>
+                                <select id="cooking-select" class="w-full bg-brand-black border border-zinc-800 text-white text-sm px-4 py-4 focus:outline-none focus:border-brand-gold transition-colors appearance-none">
+                                    <option value="Al Horno">Al Horno</option>
+                                    <option value="Fritas al Disco">Fritas al Disco</option>
+                                </select>
+                            </div>
+
+                            <div class="md:col-span-2">
+                                <label class="text-[10px] font-mono uppercase tracking-widest text-zinc-500 mb-2 block">Cant.</label>
+                                <input type="number" id="qty-input" min="1" value="6" class="w-full bg-brand-black border border-zinc-800 text-white text-sm px-4 py-4 focus:outline-none focus:border-brand-gold transition-colors text-center">
+                            </div>
+
+                            <div class="md:col-span-1">
+                                <button onclick="addToCart()" class="w-full h-[54px] bg-white hover:bg-brand-gold text-brand-black hover:text-white transition-colors flex justify-center items-center rounded-sm">
+                                    <i data-lucide="plus" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-8 flex-grow flex flex-col min-h-[250px]">
+                        <h4 class="text-[10px] font-mono uppercase tracking-widest text-zinc-600 mb-6 block">Contenido de tu Caja</h4>
+
+                        <div id="cart-items" class="space-y-3 flex-grow overflow-y-auto pr-2">
+                            <div class="h-full flex items-center justify-center flex-col gap-4 opacity-50">
+                                <i data-lucide="box" class="w-12 h-12 text-zinc-700"></i>
+                                <span class="text-sm font-mono tracking-widest uppercase text-zinc-500">Caja vacia</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-8 border-t border-zinc-800 bg-brand-black">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-8 gap-4">
+                            <div>
+                                <div class="text-[10px] font-mono uppercase tracking-widest text-zinc-500 mb-2">Unidades Totales</div>
+                                <div id="total-qty" class="text-3xl font-serif text-white">0</div>
+                            </div>
+                            <div class="sm:text-right">
+                                <div class="text-[10px] font-mono uppercase tracking-widest text-brand-gold mb-2">Inversion Final</div>
+                                <div id="total-price" class="text-4xl font-serif text-brand-goldlight">$0</div>
+                            </div>
+                        </div>
+
+                        <div id="warning-48h" class="hidden mb-6 p-4 bg-brand-gold/10 border-l-2 border-brand-gold text-brand-gold text-xs space-y-3">
+                            <div class="flex items-start gap-3">
+                                <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5"></i>
+                                <p><strong>Pedido de Gran Volumen (+60 uds):</strong> Este pedido requiere un minimo de <strong>48 horas</strong> de preparacion.</p>
+                            </div>
+                            <label class="flex items-center gap-3 cursor-pointer bg-brand-gold/10 p-3 rounded-sm border border-brand-gold/30 hover:border-brand-gold/60 transition-colors">
+                                <input type="checkbox" id="urgent-check" onchange="renderCart()" class="w-4 h-4 accent-brand-gold">
+                                <span class="text-white text-xs font-medium">Quiero entrega URGENTE en 24hs (+$10.000)</span>
+                            </label>
+                        </div>
+
+                        <button id="checkout-btn" onclick="sendWhatsApp()" disabled class="w-full bg-white text-brand-black hover:bg-brand-gold hover:text-white font-mono text-sm font-bold uppercase tracking-[0.2em] py-5 transition-all duration-300 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center gap-3 rounded-sm group">
+                            <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.099.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-5.824 4.74-10.563 10.564-10.563 5.826 0 10.564 4.738 10.564 10.563 0 5.825-4.738 10.564-10.564 10.563z"/></svg>
+                            Confirmar Pedido (WhatsApp)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ZONA DE COBERTURA -->
+    <section class="py-24 bg-brand-dark border-t border-zinc-900">
+        <div class="max-w-[90rem] mx-auto px-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
+
+                <div class="lg:col-span-5 space-y-8 fade-in-up">
+                    <div>
+                        <span class="text-brand-gold font-mono uppercase tracking-[0.2em] text-[10px] mb-4 block">Zona de Entrega</span>
+                        <h2 class="font-serif text-5xl text-white mb-6">Llegamos a <br><span class="italic text-brand-goldlight">tu puerta.</span></h2>
+                    </div>
+                    <p class="text-zinc-400 font-light text-lg leading-relaxed">
+                        Hacemos entregas en las siguientes localidades de la zona sur del Gran Buenos Aires.
+                    </p>
+
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-4 p-4 bg-brand-black border border-zinc-800 rounded-sm">
+                            <div class="w-10 h-10 flex items-center justify-center bg-brand-gold/10 border border-brand-gold/30 text-brand-gold"><i data-lucide="map-pin" class="w-5 h-5"></i></div>
+                            <div>
+                                <span class="text-white text-sm font-medium">Maximo Paz</span>
+                                <span class="text-zinc-500 text-[10px] font-mono uppercase tracking-widest block">Partido de Canuelas</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4 p-4 bg-brand-black border border-zinc-800 rounded-sm">
+                            <div class="w-10 h-10 flex items-center justify-center bg-brand-gold/10 border border-brand-gold/30 text-brand-gold"><i data-lucide="map-pin" class="w-5 h-5"></i></div>
+                            <div>
+                                <span class="text-white text-sm font-medium">Carlos Spegazzini</span>
+                                <span class="text-zinc-500 text-[10px] font-mono uppercase tracking-widest block">Partido de Ezeiza</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4 p-4 bg-brand-black border border-zinc-800 rounded-sm">
+                            <div class="w-10 h-10 flex items-center justify-center bg-brand-gold/10 border border-brand-gold/30 text-brand-gold"><i data-lucide="map-pin" class="w-5 h-5"></i></div>
+                            <div>
+                                <span class="text-white text-sm font-medium">Tristan Suarez</span>
+                                <span class="text-zinc-500 text-[10px] font-mono uppercase tracking-widest block">Partido de Ezeiza</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-4 text-xs text-zinc-500 bg-brand-black p-5 rounded-sm border border-zinc-800/50">
+                        <i data-lucide="truck" class="w-5 h-5 text-brand-gold shrink-0"></i>
+                        <p>El envio se coordina al confirmar el pedido por WhatsApp. Consulta por otras localidades cercanas.</p>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 fade-in-up delay-100">
+                    <div class="relative w-full h-[500px] rounded-sm overflow-hidden border border-zinc-800">
+                        <div id="coverage-map" class="w-full h-full"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-brand-black pt-20 pb-10 border-t border-zinc-900">
+        <div class="max-w-[90rem] mx-auto px-6 flex flex-col md:flex-row justify-between items-start gap-12 border-b border-zinc-900 pb-16">
+            <div class="max-w-sm">
+                <a href="#" class="font-serif text-3xl font-bold tracking-widest text-white uppercase mb-6 block">
+                    Bravura<span class="text-brand-gold">.</span>
+                </a>
+                <p class="text-sm text-zinc-500 font-light leading-relaxed">
+                    Elevando la rotiseria portena al estandar de la alta cocina. Fuego, carne premium y respeto absoluto por el tiempo.
+                </p>
+            </div>
+
+            <div class="flex gap-16">
+                <div>
+                    <h4 class="text-white font-mono text-[10px] uppercase tracking-widest mb-6">Contacto Directo</h4>
+                    <ul class="space-y-4 text-sm text-zinc-400 font-light">
+                        <li class="flex items-center gap-3 hover:text-brand-gold transition-colors cursor-pointer"><i data-lucide="phone" class="w-4 h-4"></i> 11 2181-6064</li>
+                        <li class="flex items-center gap-3 hover:text-brand-gold transition-colors cursor-pointer"><i data-lucide="instagram" class="w-4 h-4"></i> @bravura.premium</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="max-w-[90rem] mx-auto px-6 pt-10 flex flex-col md:flex-row justify-between items-center text-[10px] text-zinc-600 font-mono tracking-widest uppercase">
+            <p>&copy; 2026 Bravura Empanadas. Todos los derechos reservados.</p>
+            <p class="mt-4 md:mt-0">Diseno Digital Triple A</p>
+        </div>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.15, rootMargin: "0px 0px -50px 0px" });
+
+        document.querySelectorAll('.fade-in-up').forEach(el => observer.observe(el));
+
+        window.addEventListener('scroll', () => {
+            const header = document.getElementById('header');
+            if (window.scrollY > 100) {
+                header.classList.add('bg-brand-black/90', 'backdrop-blur-md', 'border-zinc-800');
+                header.classList.remove('bg-transparent', 'border-transparent');
+            } else {
+                header.classList.remove('bg-brand-black/90', 'backdrop-blur-md', 'border-zinc-800');
+                header.classList.add('bg-transparent', 'border-transparent');
+            }
+        });
+
+        let cart = [];
+        let nextId = 1;
+        const PHONE_NUMBER = "5491121816064";
+
+        function addToCart() {
+            const blend = document.getElementById('blend-select').value;
+            const cut = document.getElementById('cut-select').value;
+            const cooking = document.getElementById('cooking-select').value;
+            const qty = parseInt(document.getElementById('qty-input').value);
+
+            if (isNaN(qty) || qty <= 0) return;
+
+            const existingItem = cart.find(item => item.blend === blend && item.cut === cut && item.cooking === cooking);
+
+            if (existingItem) {
+                existingItem.qty += qty;
+            } else {
+                cart.push({ id: nextId++, blend, cut, cooking, qty });
+            }
+
+            document.getElementById('qty-input').value = 6;
+            renderCart();
+        }
+
+        function removeCartItem(id) {
+            cart = cart.filter(item => item.id !== id);
+            renderCart();
+        }
+
+        function calculatePricing(totalQty) {
+            let remaining = totalQty;
+            let totalPrice = 0;
+
+            const twoDozens = Math.floor(remaining / 24);
+            totalPrice += twoDozens * 55000;
+            remaining %= 24;
+
+            const oneDozens = Math.floor(remaining / 12);
+            totalPrice += oneDozens * 30000;
+            remaining %= 12;
+
+            totalPrice += remaining * 3500;
+
+            return totalPrice;
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-items');
+            const checkoutBtn = document.getElementById('checkout-btn');
+            const warning48h = document.getElementById('warning-48h');
+            const urgentCheck = document.getElementById('urgent-check');
+
+            const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+            let totalPrice = calculatePricing(totalQty);
+
+            const isUrgent = totalQty > 60 && urgentCheck && urgentCheck.checked;
+            if (isUrgent) totalPrice += 10000;
+
+            document.getElementById('total-qty').textContent = totalQty;
+            document.getElementById('total-price').textContent = `$${totalPrice.toLocaleString('es-AR')}`;
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="h-full flex items-center justify-center flex-col gap-4 opacity-50">
+                        <i data-lucide="box" class="w-12 h-12 text-zinc-700"></i>
+                        <span class="text-sm font-mono tracking-widest uppercase text-zinc-500">Caja vacia</span>
+                    </div>`;
+                lucide.createIcons();
+                checkoutBtn.disabled = true;
+                warning48h.classList.add('hidden');
+                return;
+            }
+
+            checkoutBtn.disabled = false;
+
+            if (totalQty > 60) {
+                warning48h.classList.remove('hidden');
+            } else {
+                warning48h.classList.add('hidden');
+                if (urgentCheck) urgentCheck.checked = false;
+            }
+
+            container.innerHTML = cart.map(item => `
+                <div class="flex justify-between items-center p-4 bg-brand-black border border-zinc-800 hover:border-zinc-600 transition-colors rounded-sm group">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 flex items-center justify-center bg-zinc-900 border border-zinc-800 text-brand-gold font-serif text-lg">${item.qty}</div>
+                        <div class="flex flex-col">
+                            <span class="text-zinc-200 text-sm font-medium tracking-wide">${item.blend}</span>
+                            <span class="text-zinc-500 text-[10px] font-mono uppercase tracking-widest">${item.cut} &bull; ${item.cooking}</span>
+                        </div>
+                    </div>
+                    <button onclick="removeCartItem(${item.id})" class="text-zinc-600 hover:text-white transition-colors p-2">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function sendWhatsApp() {
+            if (cart.length === 0) return;
+
+            const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+            let totalPrice = calculatePricing(totalQty);
+            const urgentCheck = document.getElementById('urgent-check');
+            const isUrgent = totalQty > 60 && urgentCheck && urgentCheck.checked;
+            if (isUrgent) totalPrice += 10000;
+
+            let message = `*🥩 SOLICITUD DE RESERVA - BRAVURA*\n\nHola, quiero reservar una caja de *${totalQty} empanadas*.\n\n`;
+            message += `*CONTENIDO DE LA CAJA:*\n`;
+
+            cart.forEach(item => {
+                message += `▪️ ${item.qty}x ${item.blend} _(${item.cut} · ${item.cooking})_\n`;
+            });
+
+            message += `\n*INVERSION TOTAL:* $${totalPrice.toLocaleString('es-AR')}`;
+
+            if (isUrgent) {
+                message += ` _(incluye $10.000 recargo urgente)_`;
+            }
+
+            message += `\n\n`;
+
+            if (totalQty > 60 && isUrgent) {
+                message += `🚀 _PEDIDO URGENTE: solicito entrega en 24hs (recargo de $10.000 incluido)._\n\n`;
+            } else if (totalQty > 60) {
+                message += `⚠️ _Confirmo que entiendo que este pedido por volumen (+5 docenas) requiere 48hs de preparacion._\n\n`;
+            } else {
+                message += `_Confirmo que el pedido es para retirar dentro de las proximas 24hs._\n\n`;
+            }
+
+            message += `Aguardando confirmacion de pago y disponibilidad. Gracias!`;
+
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappUrl = `https://wa.me/${PHONE_NUMBER}?text=${encodedMessage}`;
+
+            window.open(whatsappUrl, '_blank');
+        }
+
+        // Coverage Map — real coords from Nominatim + Overpass
+        const SPEGAZZINI = [-34.9104, -58.5931];
+        const TRISTAN    = [-34.8894, -58.5678];
+        const MAXIMO_PAZ = [-34.9364, -58.6206];
+
+        const map = L.map('coverage-map', {
+            zoomControl: false,
+            attributionControl: false
+        });
+
+        map.fitBounds([[-34.845, -58.670], [-34.960, -58.510]], { padding: [15, 15] });
+
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            maxZoom: 19
+        }).addTo(map);
+
+        L.control.zoom({ position: 'topright' }).addTo(map);
+
+        // Autopista Ezeiza-Cañuelas — real trace (OSM Overpass)
+        const autEzeiza = [
+            [-34.8561, -58.5555], [-34.8605, -58.5641], [-34.8651, -58.5730],
+            [-34.8715, -58.5811], [-34.8806, -58.5918], [-34.8900, -58.6030],
+            [-34.8981, -58.6126], [-34.9055, -58.6214], [-34.9127, -58.6298],
+            [-34.9223, -58.6391], [-34.9298, -58.6465], [-34.9415, -58.6580],
+            [-34.9568, -58.6731]
+        ];
+
+        // Autopista Presidente Perón — real trace (OSM Overpass)
+        const autPeron = [
+            [-34.835, -58.6438], [-34.8508, -58.6248], [-34.8551, -58.6191],
+            [-34.8614, -58.6081], [-34.8639, -58.6034], [-34.8653, -58.5988],
+            [-34.8661, -58.5937], [-34.8672, -58.5896], [-34.8696, -58.582],
+            [-34.8716, -58.577], [-34.8733, -58.5722], [-34.876, -58.5675],
+            [-34.8817, -58.5611], [-34.891, -58.5518], [-34.8971, -58.5455],
+            [-34.9066, -58.5387], [-34.9181, -58.5307]
+        ];
+
+        L.polyline(autEzeiza, { color: '#fff', weight: 2, opacity: 0.25, dashArray: '8, 6' }).addTo(map);
+        L.polyline(autPeron, { color: '#fff', weight: 2, opacity: 0.25, dashArray: '8, 6' }).addTo(map);
+
+        // Autopista labels
+        L.marker([-34.908, -58.618], {
+            icon: L.divIcon({ className: '',
+                html: '<div style="background:rgba(9,9,11,0.7);padding:2px 6px;border-radius:2px;font-family:JetBrains Mono,monospace;font-size:7px;letter-spacing:0.1em;color:rgba(255,255,255,0.35);white-space:nowrap;transform:rotate(-40deg);transform-origin:center">AUT. EZEIZA–CAÑUELAS</div>',
+                iconAnchor: [55, 8]
+            }), interactive: false
+        }).addTo(map);
+        L.marker([-34.862, -58.600], {
+            icon: L.divIcon({ className: '',
+                html: '<div style="background:rgba(9,9,11,0.7);padding:2px 6px;border-radius:2px;font-family:JetBrains Mono,monospace;font-size:7px;letter-spacing:0.1em;color:rgba(255,255,255,0.35);white-space:nowrap;transform:rotate(40deg);transform-origin:center">AUT. PTE. PERÓN</div>',
+                iconAnchor: [40, 8]
+            }), interactive: false
+        }).addTo(map);
+
+        // Coverage polygon — cortado con línea diagonal (mitad este)
+        const coverageZone = [
+            // Top: inicio de la diagonal → Perón
+            [-34.878, -58.572],
+            // Aut. Pte. Perón — east edge (NW to SE)
+            [-34.8817, -58.5611], [-34.891, -58.5518], [-34.8971, -58.5455],
+            [-34.9066, -58.5387], [-34.9181, -58.5307],
+            // SE corner → south
+            [-34.935, -58.525], [-34.950, -58.545],
+            // South boundary
+            [-34.955, -58.585],
+            // Bottom de la diagonal
+            [-34.950, -58.635],
+            // Línea recta diagonal back to top (the cut)
+            [-34.878, -58.572],
+        ];
+
+        L.polygon(coverageZone, {
+            color: '#d97706', weight: 2, opacity: 0.8,
+            fillColor: '#d97706', fillOpacity: 0.10, dashArray: '6, 4'
+        }).addTo(map);
+
+        // Store marker
+        const storeIcon = L.divIcon({
+            className: '',
+            html: '<div style="background:#d97706;width:18px;height:18px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 12px rgba(217,119,6,0.6);"></div>',
+            iconSize: [18, 18], iconAnchor: [9, 9]
+        });
+
+        L.marker(SPEGAZZINI, { icon: storeIcon })
+            .addTo(map)
+            .bindPopup('<div style="font-family:Montserrat,sans-serif;text-align:center;padding:4px"><strong style="color:#d97706;font-size:13px">BRAVURA</strong><br><span style="font-size:11px;color:#555">Nuestro Local<br>Carlos Spegazzini</span></div>');
+
+        // Town labels
+        const labelIcon = function(name) {
+            return L.divIcon({
+                className: '',
+                html: '<div style="background:rgba(9,9,11,0.85);border:1px solid rgba(217,119,6,0.4);padding:4px 10px;border-radius:2px;font-family:JetBrains Mono,monospace;font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:#d97706;white-space:nowrap;backdrop-filter:blur(4px)">' + name + '</div>',
+                iconAnchor: [50, 10]
+            });
+        };
+
+        L.marker(SPEGAZZINI, { icon: labelIcon('Carlos Spegazzini'), interactive: false }).addTo(map);
+        L.marker(MAXIMO_PAZ, { icon: labelIcon('Máximo Paz'), interactive: false }).addTo(map);
+        L.marker(TRISTAN, { icon: labelIcon('Tristán Suárez'), interactive: false }).addTo(map);
+    </script>
+</body>
+</html>

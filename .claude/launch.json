@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "bravura",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["serve", "bravura", "-l", "3456"],
+      "port": 3456
+    }
+  ]
+}
